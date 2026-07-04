@@ -1,0 +1,60 @@
+{% extends 'catalogo/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Mi Carrito de Compras</h2>
+    
+    {% if request.session.carrito %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped mt-3">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, value in request.session.carrito.items %}
+                    <tr>
+                        <td>{{ value.nombre }}</td>
+                        <td>${{ value.precio }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <a href="{% url 'restar_del_carrito' value.producto_id %}" class="btn btn-sm btn-warning me-2">-</a>
+                                {{ value.cantidad }}
+                                <a href="{% url 'agregar_al_carrito' value.producto_id %}" class="btn btn-sm btn-success ms-2">+</a>
+                            </div>
+                        </td>
+                        <td>${{ value.subtotal }}</td>
+                        <td>
+                            <a href="{% url 'eliminar_del_carrito' value.producto_id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                        <td colspan="2"><strong>${{ total_carrito }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'limpiar_carrito' %}" class="btn btn-secondary">Vaciar Carrito</a>
+            <a href="{% url 'lista_productos' %}" class="btn btn-primary">Seguir Comprando</a>
+            <a href="{% url 'confirmar_compra' %}" class="btn btn-success">Confirmar Compra</a>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info mt-4" role="alert">
+            Tu carrito está vacío.
+        </div>
+        <a href="{% url 'lista_productos' %}" class="btn btn-primary">Ir al Catálogo</a>
+    {% endif %}
+</div>
+{% endblock %}
